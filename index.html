@@ -170,12 +170,13 @@ main>section:first-child h2{display:flex;font-size:18px;margin:0 0 8px}
 .qa .pp{flex:1;background:transparent;color:var(--ink);border:2px solid var(--wait)}
 .qa .np{flex:1;background:transparent;color:var(--ink);border:2px solid var(--over)}
 .npi{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--card);border:2px dashed var(--line);border-radius:12px;padding:6px 10px;margin-bottom:6px}.npi button{padding:8px 12px;font-size:14px;margin-left:4px}
+.eye{background:#ffffff26;font-size:26px;padding:8px 12px;border-radius:14px;line-height:1;align-self:center}
 </style>
 </head>
 <body>
 <header>
   <div class="top">
-    <div class="big"><small>TIEMPO DE ESPERA ACTUAL:</small><div id="wv" class="big" style="gap:10px"></div></div>
+    <div class="big"><small>TIEMPO DE ESPERA ACTUAL:</small><div id="wv" class="big" style="gap:10px"></div><button data-act="eye" id="eye" class="eye" aria-label="Mostrar u ocultar tiempos de espera">👁</button></div>
     <button data-act="addg" class="addbtn">+ AÑADIR GRUPO</button>
     <div class="tools">
       
@@ -218,10 +219,10 @@ function sim(){
 
 function render(){
   const {now,out,newWait}=sim(), c=S.cfg, busy=S.lanes.filter(Boolean).length;
-  $('#wv').innerHTML=newWait===0?'<span>SIN ESPERA</span>':'<b>'+newWait+'</b><span>MINUTOS</span>';
+  $('#wv').innerHTML=S.hide?'<b>••</b><span>OCULTO</span>':newWait===0?'<span>SIN ESPERA</span>':'<b>'+newWait+'</b><span>MINUTOS</span>';
   const w=out.map(o=>mins(o.start-now)), ppl=S.q.reduce((a,g)=>a+g.p,0);
   $('#stats').innerHTML=[[S.q.length,'Grupos esperando'],[ppl,'Personas esperando'],[busy,'Pistas ocupadas'],[c.n-busy,'Pistas libres'],
-    [S.q.length?fmtMin(w[0]):'—','Siguiente grupo'],[S.q.length?fmtMin(w[w.length-1]):'—','Último grupo']]
+    [S.hide?'••':S.q.length?fmtMin(w[0]):'—','Siguiente grupo'],[S.hide?'••':S.q.length?fmtMin(w[w.length-1]):'—','Último grupo']]
     .map(([v,l])=>`<div class="st"><b>${v}</b><span>${l}</span></div>`).join('');
   $('#np').innerHTML=(S.np||[]).length?`<h2 style="margin:10px 0 6px;font-size:15px">No presentados (${S.np.length})</h2>`+S.np.map(g=>`<div class="npi"><span><b>${esc(g.name)}</b> · ${g.p} pers.</span><span><button class="g" data-act="npr" data-id="${g.id}">Recuperar</button><button class="g" data-act="npd" data-id="${g.id}" aria-label="Borrar">✕</button></span></div>`).join(''):'';
   $('#lanes').innerHTML=S.lanes.map((l,i)=>{
@@ -236,7 +237,7 @@ function render(){
     <button class="bad sm" data-act="free" data-i="${i}">Liberar pista</button></div>`}).join('');
   $('#queue').innerHTML=S.q.length?S.q.map((g,k)=>{const o=out[k],m=mins(o.start-now);
     return`<div class="qi"><div class="qh"><div style="display:flex;gap:10px;align-items:center"><span class="pos">${k+1}</span><b>${esc(g.name)}</b></div><span>${g.p} pers.</span></div>
-    <div class="eta">${m===0?'Puede entrar ya':'Entra en '+fmtMin(m)} <small>≈ ${hm(o.start)} · Pista ${o.lane+1}</small></div><label class="arr">Llegada <input type="time" value="${hm(g.t)}" data-q="${g.id}"></label>
+    <div class="eta">${m===0?'Puede entrar ya':'Entra en '+(S.hide?'••':fmtMin(m))} <small>${S.hide?'':'≈ '+hm(o.start)+' · '}Pista ${o.lane+1}</small></div><label class="arr">Llegada <input type="time" value="${hm(g.t)}" data-q="${g.id}"></label>
     ${g.n?`<div class="nm qn">${esc(g.n)}</div>`:''}${g.h>now?`<div class="warn" style="color:#a56a00">Pospuesto hasta ${hm(g.h)}</div>`:''}${g.p>c.cap?`<div class="warn">Supera el máximo de ${c.cap} por pista</div>`:''}
     <div class="qa"><button class="am" data-act="asg" data-id="${g.id}">Asignar a pista</button><button class="g" data-act="editg" data-id="${g.id}">Editar</button><button class="g" data-act="delg" data-id="${g.id}" aria-label="Eliminar grupo">✕</button></div><div class="qa"><button class="g pp" data-act="pos" data-id="${g.id}">Posponer</button><button class="g np" data-act="np" data-id="${g.id}">No presentado</button></div></div>`}).join('')
     :'<div class="empty">No hay grupos esperando.<br>Pulsa «Añadir grupo» cuando llegue uno.</div>';
@@ -265,6 +266,7 @@ document.addEventListener('click',e=>{
   else if(a==='np'){const ix=S.q.findIndex(x=>x.id===id);if(ix>=0){const g=S.q.splice(ix,1)[0];S.np.push({id:g.id,name:g.name,p:g.p,t:g.t,n:g.n||''})}}
   else if(a==='npr'){const ix=S.np.findIndex(x=>x.id===id);if(ix>=0){const g=S.np.splice(ix,1)[0];S.q.push({id:g.id,name:g.name,p:g.p,t:g.t,n:g.n})}}
   else if(a==='npd')S.np=S.np.filter(g=>g.id!==id);
+  else if(a==='eye')S.hide=!S.hide;
   else if(a==='asg'){const g=S.q.find(x=>x.id===id);
     modal(`<h3>Asignar «${esc(g.name)}» (${g.p} pers.)</h3><div class="lb">${S.lanes.map((l,k)=>`<button class="${l?'g':'ok'}" ${l?'disabled':''} data-act="asg2" data-id="${id}" data-i="${k}">Pista ${k+1}${l?' · ocupada':''}</button>`).join('')}</div><div class="acts"><button class="g" data-act="close">Cancelar</button></div>`);return}
   else if(a==='asg2'){const g=S.q.find(x=>x.id===id);S.lanes[i]={p:g.p,t:Date.now(),name:g.name,n:g.n||''};S.q=S.q.filter(x=>x.id!==id);close()}
