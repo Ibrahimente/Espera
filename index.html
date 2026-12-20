@@ -165,8 +165,6 @@ main>section:first-child h2{display:flex;font-size:18px;margin:0 0 8px}
 .lane.late>button.sm{background:#fff;color:var(--over)}
 @media(prefers-reduced-motion:no-preference){.lane.late{animation:pulso 1.6s ease-in-out infinite}}
 @keyframes pulso{50%{background:#b82b20}}
-.arr{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--mut)}
-.arr input{font:inherit;font-size:17px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .qa .pp{flex:1;background:transparent;color:var(--ink);border:2px solid var(--wait)}
 .qa .np{flex:1;background:transparent;color:var(--ink);border:2px solid var(--over)}
 .npi{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--card);border:2px dashed var(--line);border-radius:12px;padding:6px 10px;margin-bottom:6px}.npi button{padding:8px 12px;font-size:14px;margin-left:4px}
@@ -174,6 +172,27 @@ main>section:first-child h2{display:flex;font-size:18px;margin:0 0 8px}
 .hg{display:grid;grid-template-columns:1fr 56px 56px;gap:8px;align-items:center}.hg b{text-align:center;font-size:20px}
 .ht{display:flex;gap:6px;margin:14px 0 4px}.ht button{flex:1;padding:10px 4px;font-size:14px}
 .hl{max-height:34vh;overflow:auto}.hr{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.hr small{color:var(--mut);white-space:nowrap}
+.ex{display:flex;gap:6px}.ex button{flex:1;background:#fff;color:var(--over);padding:10px 4px;font-size:16px;min-height:42px}
+@media(max-width:600px){.lane.late .ex{grid-column:1/-1;grid-row:5}.lane.late>button.sm{grid-row:6}.tools{grid-template-columns:repeat(4,1fr)}.tools button{font-size:11px;padding:8px 2px;line-height:1.1}}
+@media(max-height:500px) and (orientation:landscape){.lane.late .pl{display:none}.lane.late .ex{grid-column:1/-1;grid-row:2}.ex button{min-height:30px;padding:4px;font-size:14px}}
+.ll{font-size:14px;color:var(--mut)}.ll b{color:var(--ink);font-size:15px}
+.en{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--waitb);border-radius:12px;padding:8px 12px}
+.en small{display:block;font-size:12px;font-weight:600;color:var(--mut)}.en b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.pst{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.pst small{font-size:14px}
+.pi{background:var(--occ);color:#fff;font-weight:800;font-size:22px;border-radius:10px;padding:3px 14px}
+.lane.occ{display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.hr2{display:flex;align-items:center;gap:6px}
+.r2{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.r2>span{font-size:14px;font-weight:700;color:var(--mut)}
+.s2{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;gap:6px;width:min(100%,210px)}
+.s2 button{width:46px;height:46px;padding:0;font-size:26px;border-radius:12px}
+.s2 b{text-align:center;font-size:26px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.s2 b.rem{font-size:21px}
+.ed{background:transparent;color:var(--mut);padding:4px 9px;font-size:20px;border-radius:10px;border:2px solid var(--line)}
+.lane.late .r2>span,.lane.late .s2 b,.lane.late .ed{color:#fff}.lane.late .ed{border-color:#ffffff99}
+@media(max-width:600px){.r2{flex-direction:column;align-items:stretch;gap:2px}.s2{width:100%}.s2 b.rem{font-size:21px}}
+@media(max-height:500px) and (orientation:landscape){main{overflow-y:auto}.lanes{flex:none;grid-template-rows:none}.lane{overflow:visible}.s2{grid-template-columns:38px minmax(0,1fr) 38px}.s2 button{width:38px;height:38px;font-size:22px}.s2 b{font-size:20px}.s2 b.rem{font-size:17px}}
+.ppl{background:var(--occ);color:#fff;border-radius:12px;padding:4px 12px;font-size:15px;font-weight:700;white-space:nowrap}.ppl b{font-size:28px;line-height:1.1;margin-right:3px}
 </style>
 </head>
 <body>
@@ -184,7 +203,7 @@ main>section:first-child h2{display:flex;font-size:18px;margin:0 0 8px}
     <div class="tools">
       
       <button data-act="cfg">Ajustes</button><button data-act="hist">Historial</button>
-      <button data-act="ex">Datos de ejemplo</button>
+      <button data-act="npl">No presentados <b id="npn"></b></button>
       <button data-act="reset">Reiniciar jornada</button>
     </div>
   </div>
@@ -192,7 +211,7 @@ main>section:first-child h2{display:flex;font-size:18px;margin:0 0 8px}
 </header>
 <main>
   <section><h2>Pistas en juego</h2><div class="lanes" id="lanes"></div></section>
-  <section class="qp"><h2>Lista de espera</h2><div id="queue"></div><div id="np"></div></section>
+  <section class="qp"><h2>Lista de espera</h2><div id="queue"></div></section>
 </main>
 <div class="md" id="md" hidden><div class="box" id="mb"></div></div>
 <script>
@@ -207,7 +226,7 @@ function empty(){return{cfg:{n:6,cap:8,mpp:10},lanes:Array(6).fill(null),q:[],np
 function sample(){const s=empty(),n=Date.now();
   [[4,12],[6,35],[2,5],[8,50],[3,20],[5,28]].forEach(([p,a],i)=>s.lanes[i]={p,t:n-a*MIN});
   s.q=[{id:1,name:'Cumpleaños Lucía',p:7,t:n-8*MIN},{id:2,name:'Grupo 2',p:3,t:n-5*MIN},{id:3,name:'Grupo 3',p:4,t:n-2*MIN}];s.seq=4;return s}
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.cfg&&j.lanes)return j}catch(e){}return sample()}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.cfg&&j.lanes)return j}catch(e){}return empty()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let S=load();S.np=S.np||[];
 const HK='bolera-hist-v1';
@@ -216,6 +235,7 @@ const saveH=()=>{try{localStorage.setItem(HK,JSON.stringify(H))}catch(e){}};
 const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 function logH(ty,g,x){const e={id:Date.now()+Math.random(),ty,gid:g.id,name:g.name||'Pista',p:g.p,n:g.n||'',at:Date.now(),x:x||''};H.push(e);saveH();return e.id}
 let hTab='jugo';
+function openNP(){modal(`<h3>No presentados${S.np.length?' ('+S.np.length+')':''}</h3><div class="hl" style="max-height:55vh">${S.np.length?S.np.map(g=>`<div class="npi"><span><b>${esc(g.name)}</b> · ${g.p} pers.${g.n?'<br><small>'+esc(g.n)+'</small>':''}</span><span><button class="ok" data-act="npr" data-id="${g.id}">Recuperar</button><button class="g" data-act="npd" data-id="${g.id}" aria-label="Eliminar">✕</button></span></div>`).join(''):'<div class="empty">No hay grupos no presentados.</div>'}</div><div class="acts"><button class="g" data-act="close">Cerrar</button></div>`)}
 function openHist(){
   const td=dkey(Date.now()),T=e=>dkey(e.at)===td,A=()=>true,K={jugo:'Jugaron',nopres:'No presentados',pospuesto:'Pospuestos'};
   const c=(ty,f)=>H.filter(e=>e.ty===ty&&f(e)).length,pe=f=>H.filter(e=>e.ty==='jugo'&&f(e)).reduce((s,e)=>s+e.p,0);
@@ -237,22 +257,20 @@ function render(){
   $('#wv').innerHTML=S.hide?'<b>••</b><span>OCULTO</span>':newWait===0?'<span>SIN ESPERA</span>':'<b>'+newWait+'</b><span>MINUTOS</span>';
   const w=out.map(o=>mins(o.start-now)), ppl=S.q.reduce((a,g)=>a+g.p,0);
   $('#stats').innerHTML=[[S.q.length,'Grupos esperando'],[ppl,'Personas esperando'],[busy,'Pistas ocupadas'],[c.n-busy,'Pistas libres'],
-    [S.hide?'••':S.q.length?fmtMin(w[0]):'—','Siguiente grupo'],[S.hide?'••':S.q.length?fmtMin(w[w.length-1]):'—','Último grupo']]
+    [S.q.length?fmtMin(w[0]):'—','Siguiente grupo'],[S.hide?'••':S.q.length?fmtMin(w[w.length-1]):'—','Último grupo']]
     .map(([v,l])=>`<div class="st"><b>${v}</b><span>${l}</span></div>`).join('');
-  $('#np').innerHTML=(S.np||[]).length?`<h2 style="margin:10px 0 6px;font-size:15px">No presentados (${S.np.length})</h2>`+S.np.map(g=>`<div class="npi"><span><b>${esc(g.name)}</b> · ${g.p} pers.</span><span><button class="g" data-act="npr" data-id="${g.id}">Recuperar</button><button class="g" data-act="npd" data-id="${g.id}" aria-label="Borrar">✕</button></span></div>`).join(''):'';
+  $('#npn').textContent=S.np.length?'('+S.np.length+')':'';
   $('#lanes').innerHTML=S.lanes.map((l,i)=>{
     if(!l)return`<div class="lane free"><div class="lh">Pista ${i+1}<span class="tag">LIBRE</span></div><div class="rem" style="color:var(--free)">Disponible</div><button class="ok" data-act="occ" data-i="${i}">Ocupar pista</button></div>`;
     const tot=Math.max(1,l.p*c.mpp+(l.a||0)), el=Math.floor((now-l.t)/MIN), rem=tot-el, late=rem<0;
-    return`<div class="lane occ ${late?'late':''}"><div class="lh"><span style="min-width:0">Pista ${i+1}${(l.n||l.name)?`<small class="nm">${esc(l.n||l.name)}</small>`:''}</span><span class="tag">${late?'PASADA':'OCUPADA'}</span></div>
-    <div class="pl"><button data-act="pm" data-i="${i}" data-d="-1" aria-label="Menos jugadores">−</button><div><b>${l.p}</b><small>jugadores</small></div><button data-act="pm" data-i="${i}" data-d="1" aria-label="Más jugadores">+</button></div>
-    
-    <div class="pm"><button class="am" data-act="tm" data-i="${i}" data-d="-1" aria-label="Menos minutos">−</button><span class="pt"><small>Total</small>${tot} min</span><button class="am" data-act="tm" data-i="${i}" data-d="1" aria-label="Más minutos">+</button></div><div class="tm"><button class="tl" data-act="edt" data-i="${i}" title="Cambiar hora de inicio"><small>Desde ${hm(l.t)}<span class="lg"> · transcurrido</span></small>${fmtMin(Math.max(0,el))}</button>
-    <div><small>${late?'Pasado':'Restan'}</small><b class="rem">${late?'+'+fmtMin(-rem):fmtMin(rem)}</b></div></div>
-    <div class="bar"><i style="width:${Math.min(100,Math.max(0,el/tot*100))}%"></i></div>
+    return`<div class="lane occ ${late?'late':''}"><div class="lh"><span style="min-width:0">Pista ${i+1}${(l.n||l.name)?`<small class="nm">${esc(l.n||l.name)}</small>`:''}</span><span class="hr2"><span class="tag">${late?'PASADA':'OCUPADA'}</span><button class="ed" data-act="edt" data-i="${i}" aria-label="Editar pista">✎</button></span></div>
+    <div class="r2"><span>Personas</span><div class="s2"><button data-act="pm" data-i="${i}" data-d="-1" aria-label="Menos personas">−</button><b>${l.p}</b><button data-act="pm" data-i="${i}" data-d="1" aria-label="Más personas">+</button></div></div>
+    <div class="r2"><span>Tiempo</span><div class="s2"><button class="am" data-act="tm" data-i="${i}" data-d="-1" aria-label="Menos minutos">−</button><b class="rem">${rem<0?'−':''}${fmtMin(Math.abs(rem))}</b><button class="am" data-act="tm" data-i="${i}" data-d="1" aria-label="Más minutos">+</button></div></div>
+    ${late?`<div class="ex"><button data-act="ext" data-i="${i}" data-m="5">+5 min</button><button data-act="ext" data-i="${i}" data-m="10">+10 min</button><button data-act="ext" data-i="${i}" data-m="15">+15 min</button></div>`:''}
     <button class="bad sm" data-act="free" data-i="${i}">Liberar pista</button></div>`}).join('');
   $('#queue').innerHTML=S.q.length?S.q.map((g,k)=>{const o=out[k],m=mins(o.start-now);
-    return`<div class="qi"><div class="qh"><div style="display:flex;gap:10px;align-items:center"><span class="pos">${k+1}</span><b>${esc(g.name)}</b></div><span>${g.p} pers.</span></div>
-    <div class="eta">${m===0?'Puede entrar ya':'Entra en '+(S.hide?'••':fmtMin(m))} <small>${S.hide?'':'≈ '+hm(o.start)+' · '}Pista ${o.lane+1}</small></div><label class="arr">Llegada <input type="time" value="${hm(g.t)}" data-q="${g.id}"></label>
+    return`<div class="qi"><div class="qh"><div style="display:flex;gap:10px;align-items:center"><span class="pos">${k+1}</span><b>${esc(g.name)}</b></div><span class="ppl"><b>${g.p}</b> ${g.p===1?'persona':'personas'}</span></div>
+    <div class="ll">Hora de llegada: <b>${hm(g.t)}</b></div><div class="en"><div><small>Entra en</small><b>${m===0?'Ya':fmtMin(m)}</b></div><div class="pst"><span class="pi">Pista ${o.lane+1}</span><small>≈ ${hm(o.start)}</small></div></div>
     ${g.n?`<div class="nm qn">${esc(g.n)}</div>`:''}${g.h>now?`<div class="warn" style="color:#a56a00">Pospuesto hasta ${hm(g.h)}</div>`:''}${g.p>c.cap?`<div class="warn">Supera el máximo de ${c.cap} por pista</div>`:''}
     <div class="qa"><button class="am" data-act="asg" data-id="${g.id}">Asignar a pista</button><button class="g" data-act="editg" data-id="${g.id}">Editar</button><button class="g" data-act="delg" data-id="${g.id}" aria-label="Eliminar grupo">✕</button></div><div class="qa"><button class="g pp" data-act="pos" data-id="${g.id}">Posponer</button><button class="g np" data-act="np" data-id="${g.id}">No presentado</button></div></div>`}).join('')
     :'<div class="empty">No hay grupos esperando.<br>Pulsa «Añadir grupo» cuando llegue uno.</div>';
@@ -261,10 +279,10 @@ function render(){
 /* Ventanas */
 function modal(html){$('#mb').innerHTML=html;$('#md').hidden=false;const f=$('#mb input');if(f){f.focus();if(f.type==='number')f.select()}}
 function close(){$('#md').hidden=true;$('#mb').innerHTML=''}
-const stp=(id,v,min)=>`<div class="stp"><button type="button" class="g" onclick="stp2('${id}',-1)">−</button><input id="${id}" type="number" min="${min}" value="${v}" inputmode="numeric"><button type="button" onclick="stp2('${id}',1)">+</button></div>`;
+const stp=(id,v,min)=>`<div class="stp"><button type="button" class="g" tabindex="-1" onclick="stp2('${id}',-1)">−</button><input id="${id}" type="number" min="${min}" value="${v}" inputmode="numeric"><button type="button" tabindex="-1" onclick="stp2('${id}',1)">+</button></div>`;
 function stp2(id,d){const e=$('#'+id);e.value=Math.max(+e.min,(+e.value||0)+d)}
 const acts=(ok,label)=>`<div class="acts"><button class="g" data-act="close">Cancelar</button><button class="ok" data-act="${ok}">${label}</button></div>`;
-function groupForm(g){modal(`<h3>${g?'Modificar grupo':'Añadir grupo'}</h3><label>Personas</label>${stp('gp',g?g.p:4,1)}<label>Nombre o número</label><input type="text" id="gn" value="${esc(g?g.name:'Grupo '+S.seq)}"><label>Participantes (nombres, opcional)</label><textarea id="gx" rows="2" placeholder="Ana, Luis, Marta...">${esc(g&&g.n||'')}</textarea><label>Hora de llegada</label><input type="time" id="gt" value="${hm(g?g.t:Date.now())}">${acts('saveg','Guardar')}`);$('#mb').dataset.id=g?g.id:''}
+function groupForm(g){modal(`<h3>${g?'Modificar grupo':'Añadir grupo'}</h3><label>Personas</label>${stp('gp',g?g.p:4,1)}<label>Nombre o número</label><input type="text" id="gn" onfocus="setTimeout(()=>this.select(),0)" value="${esc(g?g.name:'Grupo '+S.seq)}"><label>Participantes (nombres, opcional)</label><textarea id="gx" rows="2" placeholder="Ana, Luis, Marta...">${esc(g&&g.n||'')}</textarea><label>Hora de llegada</label><input type="time" id="gt" value="${hm(g?g.t:Date.now())}">${acts('saveg','Guardar')}`);$('#mb').dataset.id=g?g.id:''}
 function toTime(v){const [h,m]=v.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);return d.getTime()}
 
 document.addEventListener('click',e=>{
@@ -279,9 +297,11 @@ document.addEventListener('click',e=>{
   else if(a==='pos1'){let n=+b.dataset.n;if(!n)n=Math.max(1,+$('#pn').value||1);const ix=S.q.findIndex(x=>x.id===id);if(ix>=0){const g=S.q.splice(ix,1)[0],j=Math.min(S.q.length,ix+n);S.q.splice(j,0,g);logH('pospuesto',g,'deja pasar '+n);const pv=S.q[j-1],nx=S.q[j+1];if(pv){const pk=pv.k??pv.t;g.k=nx?(pk+(nx.k??nx.t))/2:pk+1}}close()}
   else if(a==='pos2'){let m=+b.dataset.m;if(!m)m=Math.max(1,+$('#pq').value||1);const g=S.q.find(x=>x.id===id);if(g){logH('pospuesto',g,m+' min');g.h=Date.now()+m*MIN;g.k=Math.max(g.k??g.t,g.h)}close()}
   else if(a==='np'){const ix=S.q.findIndex(x=>x.id===id);if(ix>=0){const g=S.q.splice(ix,1)[0];S.np.push({id:g.id,name:g.name,p:g.p,t:g.t,n:g.n||''});logH('nopres',g)}}
-  else if(a==='npr'){const ix=S.np.findIndex(x=>x.id===id);if(ix>=0){const g=S.np.splice(ix,1)[0];H=H.filter(x=>!(x.ty==='nopres'&&x.gid===g.id));saveH();S.q.push({id:g.id,name:g.name,p:g.p,t:g.t,n:g.n})}}
-  else if(a==='npd')S.np=S.np.filter(g=>g.id!==id);
+  else if(a==='npr'){const ix=S.np.findIndex(x=>x.id===id);if(ix>=0){const g=S.np.splice(ix,1)[0];H=H.filter(x=>!(x.ty==='nopres'&&x.gid===g.id));saveH();S.q.push({id:g.id,name:g.name,p:g.p,t:g.t,n:g.n})}render();openNP();return}
+  else if(a==='npd'){S.np=S.np.filter(g=>g.id!==id);render();openNP();return}
   else if(a==='eye')S.hide=!S.hide;
+  else if(a==='npl'){openNP();return}
+  else if(a==='ext'){const l=S.lanes[i];l.a=Math.floor((Date.now()-l.t)/MIN)+(+b.dataset.m)-l.p*S.cfg.mpp}
   else if(a==='hist'){hTab='jugo';openHist();return}
   else if(a==='htab'){hTab=b.dataset.tab;openHist();return}
   else if(a==='hclr'){modal(`<h3>Borrar historial</h3><p>Se borrarán todos los registros de grupos jugados, no presentados y pospuestos. No se puede deshacer.</p>${acts('hclr2','Borrar todo')}`);return}
@@ -304,7 +324,7 @@ document.addEventListener('click',e=>{
   else if(a==='reset'){modal(`<h3>Reiniciar jornada</h3><p>Se liberarán todas las pistas y se vaciará la lista de espera. Los ajustes se mantienen.</p>${acts('reset2','Empezar de cero')}`);return}
   else if(a==='reset2'){S.lanes=Array(S.cfg.n).fill(null);S.q=[];S.np=[];S.seq=1;close()}
   render()});
-document.addEventListener('change',e=>{const q=e.target.dataset.q;if(q!==undefined&&e.target.value){const g=S.q.find(x=>x.id===+q);if(g){g.t=toTime(e.target.value);g.k=g.t;g.h=0;render()}return}const t=e.target.dataset.t;if(t!==undefined&&e.target.value){S.lanes[+t].t=toTime(e.target.value);render()}});
+document.addEventListener('change',e=>{const t=e.target.dataset.t;if(t!==undefined&&e.target.value){S.lanes[+t].t=toTime(e.target.value);render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&!$('#md').hidden){const ok=$('#mb .ok');if(ok&&document.activeElement.tagName==='INPUT')ok.click()}});
 setInterval(()=>{if($('#md').hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))render()},10000);
 render();
