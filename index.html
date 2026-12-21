@@ -193,6 +193,7 @@ main>section:first-child h2{display:flex;font-size:18px;margin:0 0 8px}
 @media(max-width:600px){.r2{flex-direction:column;align-items:stretch;gap:2px}.s2{width:100%}.s2 b.rem{font-size:21px}}
 @media(max-height:500px) and (orientation:landscape){main{overflow-y:auto}.lanes{flex:none;grid-template-rows:none}.lane{overflow:visible}.s2{grid-template-columns:38px minmax(0,1fr) 38px}.s2 button{width:38px;height:38px;font-size:22px}.s2 b{font-size:20px}.s2 b.rem{font-size:17px}}
 .ppl{background:var(--occ);color:#fff;border-radius:12px;padding:4px 12px;font-size:15px;font-weight:700;white-space:nowrap}.ppl b{font-size:28px;line-height:1.1;margin-right:3px}
+#rr button{padding:14px;font-size:22px}
 </style>
 </head>
 <body>
@@ -247,9 +248,9 @@ function openHist(){
    Los grupos se asignan por orden de llegada a la pista que antes queda libre. */
 function sim(){
   S.q.sort((a,b)=>(a.k??a.t)-(b.k??b.t));const now=Date.now(),mpp=S.cfg.mpp*MIN;
-  const av=S.lanes.map(l=>l?Math.max(now,l.t+l.p*mpp+(l.a||0)*MIN):now), out=[];
+  const av=S.lanes.map(l=>l?Math.max(now,l.t+l.p*(l.r||1)*mpp+(l.a||0)*MIN):now), out=[];
   for(const g of S.q){let i=0;av.forEach((v,k)=>{if(v<av[i])i=k});
-    const st=Math.max(av[i],g.h||0);out.push({id:g.id,start:st,lane:i});av[i]=st+g.p*mpp}
+    const st=Math.max(av[i],g.h||0);out.push({id:g.id,start:st,lane:i});av[i]=st+g.p*(g.r||1)*mpp}
   return{now,out,newWait:mins(Math.min(...av)-now)}}
 
 function render(){
@@ -262,15 +263,15 @@ function render(){
   $('#npn').textContent=S.np.length?'('+S.np.length+')':'';
   $('#lanes').innerHTML=S.lanes.map((l,i)=>{
     if(!l)return`<div class="lane free"><div class="lh">Pista ${i+1}<span class="tag">LIBRE</span></div><div class="rem" style="color:var(--free)">Disponible</div><button class="ok" data-act="occ" data-i="${i}">Ocupar pista</button></div>`;
-    const tot=Math.max(1,l.p*c.mpp+(l.a||0)), el=Math.floor((now-l.t)/MIN), rem=tot-el, late=rem<0;
+    const tot=Math.max(1,l.p*(l.r||1)*c.mpp+(l.a||0)), el=Math.floor((now-l.t)/MIN), rem=tot-el, late=rem<0;
     return`<div class="lane occ ${late?'late':''}"><div class="lh"><span style="min-width:0">Pista ${i+1}${(l.n||l.name)?`<small class="nm">${esc(l.n||l.name)}</small>`:''}</span><span class="hr2"><span class="tag">${late?'PASADA':'OCUPADA'}</span><button class="ed" data-act="edt" data-i="${i}" aria-label="Editar pista">✎</button></span></div>
     <div class="r2"><span>Personas</span><div class="s2"><button data-act="pm" data-i="${i}" data-d="-1" aria-label="Menos personas">−</button><b>${l.p}</b><button data-act="pm" data-i="${i}" data-d="1" aria-label="Más personas">+</button></div></div>
-    <div class="r2"><span>Tiempo</span><div class="s2"><button class="am" data-act="tm" data-i="${i}" data-d="-1" aria-label="Menos minutos">−</button><b class="rem">${rem<0?'−':''}${fmtMin(Math.abs(rem))}</b><button class="am" data-act="tm" data-i="${i}" data-d="1" aria-label="Más minutos">+</button></div></div>
+    <div class="r2"><span>Tiempo${(l.r||1)>1?' · '+l.r+' partidas':''}</span><div class="s2"><button class="am" data-act="tm" data-i="${i}" data-d="-1" aria-label="Menos minutos">−</button><b class="rem">${rem<0?'−':''}${fmtMin(Math.abs(rem))}</b><button class="am" data-act="tm" data-i="${i}" data-d="1" aria-label="Más minutos">+</button></div></div>
     ${late?`<div class="ex"><button data-act="ext" data-i="${i}" data-m="5">+5 min</button><button data-act="ext" data-i="${i}" data-m="10">+10 min</button><button data-act="ext" data-i="${i}" data-m="15">+15 min</button></div>`:''}
     <button class="bad sm" data-act="free" data-i="${i}">Liberar pista</button></div>`}).join('');
   $('#queue').innerHTML=S.q.length?S.q.map((g,k)=>{const o=out[k],m=mins(o.start-now);
     return`<div class="qi"><div class="qh"><div style="display:flex;gap:10px;align-items:center"><span class="pos">${k+1}</span><b>${esc(g.name)}</b></div><span class="ppl"><b>${g.p}</b> ${g.p===1?'persona':'personas'}</span></div>
-    <div class="ll">Hora de llegada: <b>${hm(g.t)}</b></div><div class="en"><div><small>Entra en</small><b>${m===0?'Ya':fmtMin(m)}</b></div><div class="pst"><span class="pi">Pista ${o.lane+1}</span><small>≈ ${hm(o.start)}</small></div></div>
+    <div class="ll">Hora de llegada: <b>${hm(g.t)}</b> · <b>${g.r||1} ${(g.r||1)>1?'partidas':'partida'}</b></div><div class="en"><div><small>Entra en</small><b>${m===0?'Ya':fmtMin(m)}</b></div><div class="pst"><span class="pi">Pista ${o.lane+1}</span><small>≈ ${hm(o.start)}</small></div></div>
     ${g.n?`<div class="nm qn">${esc(g.n)}</div>`:''}${g.h>now?`<div class="warn" style="color:#a56a00">Pospuesto hasta ${hm(g.h)}</div>`:''}${g.p>c.cap?`<div class="warn">Supera el máximo de ${c.cap} por pista</div>`:''}
     <div class="qa"><button class="am" data-act="asg" data-id="${g.id}">Asignar a pista</button><button class="g" data-act="editg" data-id="${g.id}">Editar</button><button class="g" data-act="delg" data-id="${g.id}" aria-label="Eliminar grupo">✕</button></div><div class="qa"><button class="g pp" data-act="pos" data-id="${g.id}">Posponer</button><button class="g np" data-act="np" data-id="${g.id}">No presentado</button></div></div>`}).join('')
     :'<div class="empty">No hay grupos esperando.<br>Pulsa «Añadir grupo» cuando llegue uno.</div>';
@@ -281,8 +282,9 @@ function modal(html){$('#mb').innerHTML=html;$('#md').hidden=false;const f=$('#m
 function close(){$('#md').hidden=true;$('#mb').innerHTML=''}
 const stp=(id,v,min)=>`<div class="stp"><button type="button" class="g" tabindex="-1" onclick="stp2('${id}',-1)">−</button><input id="${id}" type="number" min="${min}" value="${v}" inputmode="numeric"><button type="button" tabindex="-1" onclick="stp2('${id}',1)">+</button></div>`;
 function stp2(id,d){const e=$('#'+id);e.value=Math.max(+e.min,(+e.value||0)+d)}
+const rsel=v=>`<label>Partidas por persona</label><div class="lb" id="rr" style="grid-template-columns:repeat(3,1fr)">${[1,2,3].map(n=>`<button type="button" tabindex="-1" class="${n===v?'':'g'}" data-act="rsel" data-v="${n}">${n}</button>`).join('')}</div>`;
 const acts=(ok,label)=>`<div class="acts"><button class="g" data-act="close">Cancelar</button><button class="ok" data-act="${ok}">${label}</button></div>`;
-function groupForm(g){modal(`<h3>${g?'Modificar grupo':'Añadir grupo'}</h3><label>Personas</label>${stp('gp',g?g.p:4,1)}<label>Nombre o número</label><input type="text" id="gn" onfocus="setTimeout(()=>this.select(),0)" value="${esc(g?g.name:'Grupo '+S.seq)}"><label>Participantes (nombres, opcional)</label><textarea id="gx" rows="2" placeholder="Ana, Luis, Marta...">${esc(g&&g.n||'')}</textarea><label>Hora de llegada</label><input type="time" id="gt" value="${hm(g?g.t:Date.now())}">${acts('saveg','Guardar')}`);$('#mb').dataset.id=g?g.id:''}
+function groupForm(g){modal(`<h3>${g?'Modificar grupo':'Añadir grupo'}</h3><label>Personas</label>${stp('gp',g?g.p:4,1)}${rsel(g&&g.r||1)}<label>Nombre o número</label><input type="text" id="gn" onfocus="setTimeout(()=>this.select(),0)" value="${esc(g?g.name:'Grupo '+S.seq)}"><label>Participantes (nombres, opcional)</label><textarea id="gx" rows="2" placeholder="Ana, Luis, Marta...">${esc(g&&g.n||'')}</textarea><label>Hora de llegada</label><input type="time" id="gt" value="${hm(g?g.t:Date.now())}">${acts('saveg','Guardar')}`);$('#mb').dataset.id=g?g.id:'';$('#mb').dataset.r=(g&&g.r)||1}
 function toTime(v){const [h,m]=v.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);return d.getTime()}
 
 document.addEventListener('click',e=>{
@@ -290,8 +292,8 @@ document.addEventListener('click',e=>{
   if(a==='close')return close();
   if(a==='addg')groupForm();
   else if(a==='editg')groupForm(S.q.find(g=>g.id===id));
-  else if(a==='saveg'){const p=Math.max(1,+$('#gp').value||1),name=$('#gn').value.trim()||'Grupo '+S.seq,t=$('#gt').value?toTime($('#gt').value):Date.now(),eid=+$('#mb').dataset.id,n=$('#gx').value.trim();
-    if(eid){const gg=S.q.find(g=>g.id===eid),ch=gg.t!==t;Object.assign(gg,{name,p,t,n});if(ch){gg.k=t;gg.h=0}}else S.q.push({id:S.seq++,name,p,t,n});close()}
+  else if(a==='saveg'){const p=Math.max(1,+$('#gp').value||1),name=$('#gn').value.trim()||'Grupo '+S.seq,t=$('#gt').value?toTime($('#gt').value):Date.now(),eid=+$('#mb').dataset.id,n=$('#gx').value.trim(),r=+$('#mb').dataset.r||1;
+    if(eid){const gg=S.q.find(g=>g.id===eid),ch=gg.t!==t;Object.assign(gg,{name,p,t,n,r});if(ch){gg.k=t;gg.h=0}}else S.q.push({id:S.seq++,name,p,t,n,r});close()}
   else if(a==='delg')S.q=S.q.filter(g=>g.id!==id);
   else if(a==='pos'){const g=S.q.find(x=>x.id===id);modal(`<h3>Posponer «${esc(g.name)}»</h3><label>Dejar pasar grupos (turnos)</label><div class="lb" style="grid-template-columns:repeat(3,1fr)">${[1,2,3].map(n=>`<button data-act="pos1" data-id="${id}" data-n="${n}">${n}</button>`).join('')}</div><div style="display:flex;gap:8px;margin-top:8px">${stp('pn',4,1)}<button class="am" style="padding:0 16px;font-size:16px" data-act="pos1" data-id="${id}" data-n="0">Pasar</button></div><label>O posponer por tiempo (minutos)</label><div class="lb" style="grid-template-columns:repeat(3,1fr)">${[5,10,15].map(m=>`<button class="am" data-act="pos2" data-id="${id}" data-m="${m}">${m} min</button>`).join('')}</div><div style="display:flex;gap:8px;margin-top:8px">${stp('pq',20,1)}<button class="am" style="padding:0 16px;font-size:16px" data-act="pos2" data-id="${id}" data-m="0">Posponer</button></div><div class="acts"><button class="g" data-act="close">Cancelar</button></div>`);return}
   else if(a==='pos1'){let n=+b.dataset.n;if(!n)n=Math.max(1,+$('#pn').value||1);const ix=S.q.findIndex(x=>x.id===id);if(ix>=0){const g=S.q.splice(ix,1)[0],j=Math.min(S.q.length,ix+n);S.q.splice(j,0,g);logH('pospuesto',g,'deja pasar '+n);const pv=S.q[j-1],nx=S.q[j+1];if(pv){const pk=pv.k??pv.t;g.k=nx?(pk+(nx.k??nx.t))/2:pk+1}}close()}
@@ -300,22 +302,23 @@ document.addEventListener('click',e=>{
   else if(a==='npr'){const ix=S.np.findIndex(x=>x.id===id);if(ix>=0){const g=S.np.splice(ix,1)[0];H=H.filter(x=>!(x.ty==='nopres'&&x.gid===g.id));saveH();S.q.push({id:g.id,name:g.name,p:g.p,t:g.t,n:g.n})}render();openNP();return}
   else if(a==='npd'){S.np=S.np.filter(g=>g.id!==id);render();openNP();return}
   else if(a==='eye')S.hide=!S.hide;
+  else if(a==='rsel'){$('#mb').dataset.r=b.dataset.v;[...$('#rr').children].forEach(x=>x.classList.toggle('g',x!==b));return}
   else if(a==='npl'){openNP();return}
-  else if(a==='ext'){const l=S.lanes[i];l.a=Math.floor((Date.now()-l.t)/MIN)+(+b.dataset.m)-l.p*S.cfg.mpp}
+  else if(a==='ext'){const l=S.lanes[i];l.a=Math.floor((Date.now()-l.t)/MIN)+(+b.dataset.m)-l.p*(l.r||1)*S.cfg.mpp}
   else if(a==='hist'){hTab='jugo';openHist();return}
   else if(a==='htab'){hTab=b.dataset.tab;openHist();return}
   else if(a==='hclr'){modal(`<h3>Borrar historial</h3><p>Se borrarán todos los registros de grupos jugados, no presentados y pospuestos. No se puede deshacer.</p>${acts('hclr2','Borrar todo')}`);return}
   else if(a==='hclr2'){H=[];saveH();close()}
   else if(a==='asg'){const g=S.q.find(x=>x.id===id);
     modal(`<h3>Asignar «${esc(g.name)}» (${g.p} pers.)</h3><div class="lb">${S.lanes.map((l,k)=>`<button class="${l?'g':'ok'}" ${l?'disabled':''} data-act="asg2" data-id="${id}" data-i="${k}">Pista ${k+1}${l?' · ocupada':''}</button>`).join('')}</div><div class="acts"><button class="g" data-act="close">Cancelar</button></div>`);return}
-  else if(a==='asg2'){const g=S.q.find(x=>x.id===id);S.lanes[i]={p:g.p,t:Date.now(),name:g.name,n:g.n||'',hid:logH('jugo',g)};S.q=S.q.filter(x=>x.id!==id);close()}
-  else if(a==='occ'){modal(`<h3>Ocupar pista ${i+1}</h3><label>Jugadores</label>${stp('op',4,1)}<label>Hora de inicio</label><input type="time" id="ot" value="${hm(Date.now())}"><label>Participantes (nombres, opcional)</label><textarea id="ox" rows="2"></textarea>${acts('occ2','Empezar')}`);$('#mb').dataset.i=i;return}
-  else if(a==='occ2'){const li=+$('#mb').dataset.i,pp=Math.max(1,+$('#op').value||1),nn=$('#ox').value.trim();S.lanes[li]={hid:logH('jugo',{name:'Pista '+(li+1),p:pp,n:nn}),p:pp,t:$('#ot').value?toTime($('#ot').value):Date.now(),n:nn};close()}
+  else if(a==='asg2'){const g=S.q.find(x=>x.id===id);S.lanes[i]={p:g.p,r:g.r||1,t:Date.now(),name:g.name,n:g.n||'',hid:logH('jugo',g,(g.r||1)>1?g.r+' partidas':'')};S.q=S.q.filter(x=>x.id!==id);close()}
+  else if(a==='occ'){modal(`<h3>Ocupar pista ${i+1}</h3><label>Jugadores</label>${stp('op',4,1)}${rsel(1)}<label>Hora de inicio</label><input type="time" id="ot" value="${hm(Date.now())}"><label>Participantes (nombres, opcional)</label><textarea id="ox" rows="2"></textarea>${acts('occ2','Empezar')}`);$('#mb').dataset.i=i;$('#mb').dataset.r=1;return}
+  else if(a==='occ2'){const li=+$('#mb').dataset.i,pp=Math.max(1,+$('#op').value||1),rr=+$('#mb').dataset.r||1,nn=$('#ox').value.trim();S.lanes[li]={hid:logH('jugo',{name:'Pista '+(li+1),p:pp,n:nn},rr>1?rr+' partidas':''),p:pp,r:rr,t:$('#ot').value?toTime($('#ot').value):Date.now(),n:nn};close()}
   else if(a==='pm'){const l=S.lanes[i];l.p=Math.max(1,l.p+(+b.dataset.d));const he=H.find(x=>x.id===l.hid);if(he){he.p=l.p;saveH()}}
-  else if(a==='tm'){const l=S.lanes[i];l.a=Math.max(1-l.p*S.cfg.mpp,(l.a||0)+(+b.dataset.d))}
+  else if(a==='tm'){const l=S.lanes[i];l.a=Math.max(1-l.p*(l.r||1)*S.cfg.mpp,(l.a||0)+(+b.dataset.d))}
   else if(a==='free')S.lanes[i]=null;
-  else if(a==='edt'){modal(`<h3>Pista ${i+1}: inicio y participantes</h3><label>Hora de inicio</label><input type="time" id="et" value="${hm(S.lanes[i].t)}"><label>Participantes (nombres)</label><textarea id="ex" rows="2">${esc(S.lanes[i].n||'')}</textarea><label>Ajuste de minutos (+/−)</label>${stp('ea',S.lanes[i].a||0,-300)}${acts('edt2','Guardar')}`);$('#mb').dataset.i=i;return}
-  else if(a==='edt2'){const l=S.lanes[+$('#mb').dataset.i];if(l){if($('#et').value)l.t=toTime($('#et').value);l.n=$('#ex').value.trim();l.a=Math.max(1-l.p*S.cfg.mpp,+$('#ea').value||0)}close()}
+  else if(a==='edt'){modal(`<h3>Pista ${i+1}: inicio y participantes</h3><label>Hora de inicio</label><input type="time" id="et" value="${hm(S.lanes[i].t)}"><label>Participantes (nombres)</label><textarea id="ex" rows="2">${esc(S.lanes[i].n||'')}</textarea><label>Ajuste de minutos (+/−)</label>${stp('ea',S.lanes[i].a||0,-300)}${rsel(S.lanes[i].r||1)}${acts('edt2','Guardar')}`);$('#mb').dataset.i=i;$('#mb').dataset.r=S.lanes[i].r||1;return}
+  else if(a==='edt2'){const l=S.lanes[+$('#mb').dataset.i];if(l){if($('#et').value)l.t=toTime($('#et').value);l.n=$('#ex').value.trim();l.r=+$('#mb').dataset.r||1;l.a=Math.max(1-l.p*l.r*S.cfg.mpp,+$('#ea').value||0)}close()}
   else if(a==='cfg'){modal(`<h3>Ajustes</h3><label>Número de pistas</label>${stp('cn',S.cfg.n,1)}<label>Capacidad máxima por pista</label>${stp('cc',S.cfg.cap,1)}<label>Minutos de juego por persona</label>${stp('cm',S.cfg.mpp,1)}${acts('savec','Guardar')}`);return}
   else if(a==='savec'){const n=Math.min(24,Math.max(1,+$('#cn').value||6));S.cfg={n,cap:Math.max(1,+$('#cc').value||8),mpp:Math.max(1,+$('#cm').value||10)};
     while(S.lanes.length<n)S.lanes.push(null);if(S.lanes.length>n){const keep=S.lanes.slice(n).filter(Boolean).length;if(keep){alert('Libera antes las pistas sobrantes ('+keep+' ocupadas).');return}S.lanes.length=n}close()}
