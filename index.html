@@ -255,7 +255,7 @@ function sim(){
 
 function render(){
   const {now,out,newWait}=sim(), c=S.cfg, busy=S.lanes.filter(Boolean).length;
-  $('#wv').innerHTML=S.hide?'<b>••</b><span>OCULTO</span>':newWait===0?'<span>SIN ESPERA</span>':'<b>'+newWait+'</b><span>MINUTOS</span>';
+  $('#wv').innerHTML=S.hide?'<b>••</b><span>OCULTO</span>':newWait===0?'<span>SIN ESPERA</span>':newWait>=60?'<b>'+Math.floor(newWait/60)+'</b><span>h</span><b>'+pad(newWait%60)+'</b><span>min</span>':'<b>'+newWait+'</b><span>MINUTOS</span>';
   const w=out.map(o=>mins(o.start-now)), ppl=S.q.reduce((a,g)=>a+g.p,0);
   $('#stats').innerHTML=[[S.q.length,'Grupos esperando'],[ppl,'Personas esperando'],[busy,'Pistas ocupadas'],[c.n-busy,'Pistas libres'],
     [S.q.length?fmtMin(w[0]):'—','Siguiente grupo'],[S.hide?'••':S.q.length?fmtMin(w[w.length-1]):'—','Último grupo']]
